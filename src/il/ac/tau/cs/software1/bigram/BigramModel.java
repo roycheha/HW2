@@ -1,6 +1,10 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Locale;
 
 public class BigramModel {
@@ -79,8 +83,31 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+        String[] tempVoc = new String[MAX_VOCABULARY_SIZE];
+        int count = 0;
+
+        BufferedReader reader = new BufferedReader(new FileReader(new File(fileName)));
+        String line;
+        while ((line = reader.readLine()) != null && count < MAX_VOCABULARY_SIZE) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()) {
+                continue;
+            }
+            String[] tokens = trimmed.split("\\s+");
+            for (String token : tokens) {
+                String normalized = normalizeWord(token);
+                if (normalized != null && findIndex(tempVoc, normalized) == ELEMENT_NOT_FOUND) {
+                    tempVoc[count] = normalized;
+                    count++;
+                    if (count == MAX_VOCABULARY_SIZE) {
+                        break;
+                    }
+                }
+            }
+        }
+        reader.close();
+
+        return Arrays.copyOf(tempVoc, count);
     }
 
     /*
@@ -88,8 +115,32 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+        int n = vocabulary.length;
+        int[][] counts = new int[n][n];
+
+        BufferedReader reader = new BufferedReader(new FileReader(new File(fileName)));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()) {
+                continue;
+            }
+            String[] tokens = trimmed.split("\\s+");
+            int prevIndex = ELEMENT_NOT_FOUND;
+
+            for (String token : tokens) {
+                String normalized = normalizeWord(token);
+                int currIndex = findIndex(vocabulary, normalized);
+
+                if (prevIndex != ELEMENT_NOT_FOUND && currIndex != ELEMENT_NOT_FOUND) {
+                    counts[prevIndex][currIndex]++;
+                }
+                prevIndex = currIndex;
+            }
+        }
+        reader.close();
+
+        return counts;
     }
 
     /*
